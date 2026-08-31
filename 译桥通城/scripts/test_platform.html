@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>译桥通城 · 平台 E2E 验证页</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-route="#/home">
+      <span class="brand-logo">🌉</span>
+      <div class="brand-text"><h1>译桥通城</h1><p class="tagline">test</p></div>
+    </div>
+    <nav class="main-nav" id="main-nav"></nav>
+    <div class="top-actions">
+      <div class="lang-switch" id="lang-switch">
+        <button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button>
+      </div>
+      <div class="role-switch"><select id="role-select">
+        <option value="enterprise">企业</option><option value="student">学生译员</option>
+        <option value="teacher">教师审校</option><option value="parent">家长</option>
+      </select></div>
+    </div>
+  </header>
+  <main id="view" class="view"></main>
+  <div id="toast" class="toast" hidden></div>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <header class="modal-head"><h2 id="modal-title"></h2><button type="button" class="mini-btn" id="modal-close">✕</button></header>
+      <div id="modal-body" class="modal-body"></div>
+      <footer class="modal-foot" id="modal-foot" hidden></footer>
+    </div>
+  </div>
+
+  <script src="../js/terms.js"></script>
+  <script src="../js/glossary.js"></script>
+  <script src="../js/translate.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/views.js"></script>
+  <script src="../js/workbench.js"></script>
+  <script src="../js/router.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // ===== 平台 E2E（无网络依赖，虚拟时间可确定性推进） =====
+    window.addEventListener('load', async function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var res = [];
+      function check(name, cond, detail) { res.push((cond ? 'PASS' : 'FAIL') + ' | ' + name + (detail ? ' | ' + detail : '')); }
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      async function waitFor(fn, timeoutMs, step) {
+        timeoutMs = timeoutMs || 2000; step = step || 20;
+        for (var i = 0; i < timeoutMs / step; i++) {
+          if (fn()) return true;
+          await sleep(step);
+        }
+        return fn();
+      }
+      var App = window.App, Store = window.YQTStore;
+
+      try {
+        // 重置
+        App.resetDemo();
+        await sleep(30);
+
+        // ---- A. 门面框架 ----
+        check('A1 首页渲染 hero', !!document.querySelector('.hero'));
+        check('A2 首页渲染入口卡片', document.querySelectorAll('.entry-card').length === 3);
+        check('A3 导航存在', document.querySelectorAll('#main-nav a').length >= 4);
+
+        // 角色切换 → student
+        $('role-select').value = 'student'; $('role-select').dispatchEvent(new Event('change'));
+        await sleep(30);
+        check('A4 学生导航含接单大厅', !!document.querySelector('#main-nav a[href="#/hall"]'));
+
+        // 语言切换 → en
+        document.querySelector('#lang-switch button[data-lang="en"]').click();
+        await sleep(30);
+        var hallLabel = document.querySelector('#main-nav a[href="#/hall"]');
+        check('A5 英文导航标签', hallLabel && hallLabel.textContent === 'Order Hall', hallLabel && hallLabel.textContent);
+        document.querySelector('#lang-switch button[data-lang="zh"]').click();
+        await sleep(30);
+
+        // 路由 → dashboard
+        App.go('#/dashboard'); await sleep(60);
+        check('A6 看板渲染', !!document.querySelector('.bar-chart') && !!document.querySelector('.donut'));
+        check('A7 看板统计瓦片', document.querySelectorAll('.stat-tile').length === 4);
+
+        // ---- B. B 端翻译单闭环 ----
+        // B1 企业发单
+        $('role-select').value = 'enterprise'; $('role-select').dispatchEvent(new Event('change')); await sleep(30);
+        App.go('#/post'); await sleep(60);
+        var t = $('pf-title'); t.value = 'E2E 测试订单';
+        var price = $('pf-price'); price.value = '660';
+        $('pf-source').value = '销售合同采用 FOB 术语，买方以电汇（T/T）方式预付 30% 货款，余款凭提单（B/L）结清。货物海运出口，需提供 ISO 9001 认证与检验报告。';
+        App.postSubmit(); await sleep(60);
+        var newOrder = Store.orders()[0];
+        check('B1 发单成功 open', newOrder && newOrder.title === 'E2E 测试订单' && newOrder.status === 'open', newOrder && newOrder.status);
+
+        // B2 学生接单
+        $('role-select').value = 'student'; $('role-select').dispatchEvent(new Event('change')); await sleep(30);
+        App.go('#/hall'); await sleep(60);
+        var openCard = Array.prototype.find.call(document.querySelectorAll('.card'), function (el) { return el.textContent.indexOf('E2E 测试订单') > -1; });
+        if (openCard) {
+          var btn = openCard.querySelector('.btn-primary');
+          check('B2 大厅有接单按钮', !!btn);
+          btn.click(); await sleep(300);
+        }
+        var afterTake = Store.byId(newOrder.id);
+        check('B3 接单后 working+指派', afterTake && afterTake.status === 'working' && afterTake.assignee === '学生译员 A', afterTake && afterTake.status + '/' + afterTake.assignee);
+
+        // B3 工作台：AI 校准 + 填译文 + 提交（直接提交，勿离开再回，避免重渲染清空）
+        App.go('#/workbench?id=' + newOrder.id); await sleep(80);
+        var calibRows = document.querySelectorAll('#wb-calib .calib-row').length;
+        check('B4 工作台 AI 校准命中术语', calibRows >= 5, '命中 ' + calibRows);
+        var out = $('wb-output'); out.value = 'The sales contract adopts FOB terms. The buyer shall pay 30% in advance by T/T, and the balance upon presentation of the Bill of Lading. Goods will be shipped by sea with ISO 9001 certification and inspection reports.';
+        WB.submit(newOrder.id); await sleep(80);
+        check('B5 提交后 review', Store.byId(newOrder.id).status === 'review', Store.byId(newOrder.id).status);
+
+        // B4 教师审校 → 通过
+        $('role-select').value = 'teacher'; $('role-select').dispatchEvent(new Event('change'));
+        await waitFor(function () { return location.hash === '#/home'; }); // 等 setRole 重置 hash 的 hashchange 先落地
+        App.go('#/review');
+        await waitFor(function () { return document.getElementById('view').innerHTML.indexOf('审校队列') > -1; });
+        check('B6pre 审校队列含E2E', Store.reviewQueue().some(function (o) { return o.id === newOrder.id; }), 'queue=' + Store.reviewQueue().length);
+        check('B6pre2 审校视图渲染', document.getElementById('view').innerHTML.indexOf('审校队列') > -1);
+        var revCard = Array.prototype.find.call(document.querySelectorAll('#view .card'), function (el) { return el.textContent.indexOf('E2E 测试订单') > -1; });
+        var rb = revCard && revCard.querySelector('.btn-primary');
+        check('B6pre3 找到审校按钮', !!rb, revCard ? revCard.outerHTML.slice(0, 120) : 'card not found');
+        if (rb) {
+          rb.click();
+          await waitFor(function () { return !$('modal').hidden; });
+          check('B6 审校模态打开', !$('modal').hidden);
+          var passBtn = Array.prototype.find.call($('modal-foot').querySelectorAll('.btn'), function (b) { return b.textContent.indexOf('通过') > -1; });
+          if (passBtn) passBtn.click();
+          await waitFor(function () { return Store.byId(newOrder.id).status === 'delivered'; });
+        }
+        check('B7 通过后 delivered', Store.byId(newOrder.id).status === 'delivered', Store.byId(newOrder.id).status);
+
+        // B5 学生账单 80%
+        $('role-select').value = 'student'; $('role-select').dispatchEvent(new Event('change')); await sleep(30);
+        App.go('#/billing'); await sleep(60);
+        check('B8 账单渲染收益', document.body.textContent.indexOf('¥528') > -1 || document.body.textContent.indexOf('¥ 528') > -1, '期望 660×80%=528');
+
+        // ---- C. C 端家教单闭环 ----
+        // C1 家长预约
+        $('role-select').value = 'parent'; $('role-select').dispatchEvent(new Event('change')); await sleep(30);
+        App.go('#/experts'); await sleep(60);
+        var firstCard = document.querySelector('.person-card .btn-primary');
+        if (firstCard) { firstCard.click(); await sleep(50); } // openBooking(T01)
+        var bkSlot = $('bk-slot');
+        if (bkSlot) {
+          var confirmBtn = Array.prototype.find.call($('modal-foot').querySelectorAll('.btn'), function (b) { return b.textContent.indexOf('确认预约') > -1; });
+          confirmBtn.click(); await sleep(80);
+        }
+        var nbk = Store.bookings()[0];
+        check('C1 预约成功 open', nbk && nbk.status === 'open' && nbk.teacherName, nbk && nbk.status + '/' + nbk.teacherName);
+
+        // C2 学生接单打卡完成
+        $('role-select').value = 'student'; $('role-select').dispatchEvent(new Event('change')); await sleep(30);
+        App.go('#/courses'); await sleep(60);
+        App.takeBooking(nbk.id); await sleep(50);
+        check('C2 接单后 working', Store.byIdB(nbk.id).status === 'working', Store.byIdB(nbk.id).status);
+        App.clockBooking(nbk.id); await sleep(30);
+        check('C3 打卡一次', Store.byIdB(nbk.id).clocked === 1, String(Store.byIdB(nbk.id).clocked));
+        App.completeBooking(nbk.id); await sleep(30);
+        check('C4 完成后 done', Store.byIdB(nbk.id).status === 'done', Store.byIdB(nbk.id).status);
+
+        // C3 家长评价
+        $('role-select').value = 'parent'; $('role-select').dispatchEvent(new Event('change'));
+        await waitFor(function () { return location.hash === '#/home'; });
+        App.go('#/courses');
+        await waitFor(function () { return document.getElementById('view').innerHTML.indexOf('我的家教') > -1; });
+        var doneCard = Array.prototype.find.call(document.querySelectorAll('#view .card'), function (el) { return el.textContent.indexOf(nbk.lesson) > -1; });
+        var rateBtn = doneCard && doneCard.querySelector('.btn-primary');
+        if (rateBtn) {
+          rateBtn.click();
+          await waitFor(function () { return !$('modal').hidden && !!$('rate-star'); });
+          var star = $('rate-star'); if (star) star.value = '5';
+          var sub = Array.prototype.find.call($('modal-foot').querySelectorAll('.btn'), function (b) { return b.textContent.indexOf('提交评价') > -1; });
+          if (sub) sub.click();
+          await waitFor(function () { return Store.byIdB(nbk.id).status === 'reviewed'; });
+        }
+        check('C5 评价后 reviewed', Store.byIdB(nbk.id).status === 'reviewed' && Store.byIdB(nbk.id).rating === 5, Store.byIdB(nbk.id).status + '/' + Store.byIdB(nbk.id).rating);
+      } catch (e) {
+        check('EXCEPTION', false, e.message + (e.stack || '').split('\n')[1]);
+      }
+
+      // 汇总
+      var pass = res.filter(function (r) { return r.indexOf('PASS') === 0; }).length;
+      var fail = res.length - pass;
+      var probe = document.createElement('pre');
+      probe.id = 'probe';
+      probe.dataset.pass = String(pass);
+      probe.dataset.fail = String(fail);
+      probe.textContent = res.join('\n');
+      document.body.appendChild(probe);
+      document.title = 'E2E-DONE pass=' + pass + ' fail=' + fail;
+    });
+  </script>
+</body>
+</html>
