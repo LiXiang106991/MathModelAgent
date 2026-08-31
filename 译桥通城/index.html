@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="译桥通城 — 外贸文档翻译助手，基于 230 条外贸双语术语库，术语识别 + 机器翻译 + 人工校对。">
+  <title>译桥通城 · 外贸文档翻译助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f766e'/%3E%3Cpath d='M3 16c2-3 4.5-2.6 6-.8s3.4 2.2 6 0 4-2.2 6 .8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 20c2-3 4.5-2.6 6-.8s3.4 2.2 6 0 4-2.2 6 .8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M2 15c2.5-3.2 5.2-2.8 6.8-.9s3.8 2.4 6.4 0 4.3-2.3 6.8.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M2 20c2.5-3.2 5.2-2.8 6.8-.9s3.8 2.4 6.4 0 4.3-2.3 6.8.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+        </svg>
+      </span>
+      <div>
+        <h1>译桥通城</h1>
+        <p class="tagline">外贸文档翻译助手 · 双语术语库驱动</p>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="dir-label">
+        <span>方向</span>
+        <select id="direction" aria-label="翻译方向">
+          <option value="auto" selected>自动</option>
+          <option value="zh2en">中 → 英</option>
+          <option value="en2zh">英 → 中</option>
+        </select>
+      </label>
+      <button id="glossary-btn" class="btn-ghost" type="button">术语库 · 230</button>
+      <button id="translate-btn" class="btn-primary" type="button">翻译</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="input-pane">
+      <textarea id="source" spellcheck="false"
+        placeholder="粘贴或输入外贸英文 / 中文文档，例如一份询盘邮件、产品描述、合同条款……&#10;&#10;示例：&#10;Dear Sirs, we are interested in your products. Please send us your Proforma Invoice and packing list. The Bill of Lading should be issued after shipment by sea transportation."></textarea>
+      <div class="input-meta">
+        <span id="stat-count">0 字</span>
+        <span id="stat-terms">0 个术语命中</span>
+      </div>
+    </section>
+
+    <section class="result-pane" id="result-pane" hidden>
+      <div class="result-grid">
+        <article class="card">
+          <h2>源文 · 术语高亮 <span class="hint">点击术语查看详解</span></h2>
+          <div id="highlighted" class="rich-text"></div>
+        </article>
+        <article class="card">
+          <h2>译文 <button id="copy-btn" class="mini-btn" type="button">复制</button></h2>
+          <div id="translation" class="rich-text"></div>
+        </article>
+      </div>
+      <article class="card panel-card">
+        <h2>术语对照面板 <span class="hint">机器译文可能用词不同，以术语库为准校对</span></h2>
+        <div id="term-panel"></div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p>数据来源：《外贸行业双语术语库_扩充版》230 条 · 翻译由免费机器翻译接口提供，译文请以术语对照面板人工复核</p>
+  </footer>
+
+  <div id="term-popover" class="popover" hidden role="dialog" aria-label="术语详情"></div>
+
+  <div id="glossary-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-label="外贸术语库浏览">
+      <header class="modal-head">
+        <h2>外贸术语库 <span class="hint">共 230 条</span></h2>
+        <button id="modal-close" class="mini-btn" type="button" aria-label="关闭">✕</button>
+      </header>
+      <div class="modal-filters">
+        <input id="modal-search" type="search" placeholder="搜索英文 / 中文 / 备注 / 场景…" aria-label="搜索术语">
+        <select id="modal-category" aria-label="按分类筛选"><option value="">全部分类</option></select>
+        <select id="modal-scene" aria-label="按场景筛选"><option value="">全部场景</option></select>
+      </div>
+      <div id="modal-count" class="modal-count"></div>
+      <div id="modal-list" class="modal-list"></div>
+    </div>
+  </div>
+
+  <script src="js/terms.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/translate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

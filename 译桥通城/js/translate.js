@@ -47,16 +47,50 @@
     return chunks;
   }
 
-  /** 调用 Google 免费端，单块。 */
+  /**
+   * 调用翻译接口（带超时的 fetch，防止网络挂起导致 UI 卡死）。
+   * 主端点 Google 免费端；失败/被墙时自动降级到 MyMemory 免费端。
+   */
   async function callApi(text, target) {
     var url = 'https://translate.googleapis.com/translate_a/single' +
       '?client=gtx&sl=auto&tl=' + encodeURIComponent(target) +
       '&dt=t&q=' + encodeURIComponent(text);
-    var res = await fetch(url);
-    if (!res.ok) throw new Error('翻译服务响应异常：HTTP ' + res.status);
-    var data = await res.json();
-    if (!Array.isArray(data[0])) throw new Error('翻译服务返回格式异常');
-    return data[0].map(function (seg) { return seg[0]; }).join('');
+    try {
+      return await fetchWithTimeout(url, 12000).then(parseGoogle);
+    } catch (err) {
+      // 降级：MyMemory（对大陆网络可达性更好）
+      var langpair = target === 'zh-CN' ? 'en|zh-CN' : 'zh-CN|en';
+      var url2 = 'https://api.mymemory.translated.net/get?q=' +
+        encodeURIComponent(text.slice(0, 450)) + '&langpair=' + langpair;
+      try {
+        var res2 = await fetchWithTimeout(url2, 12000);
+        var data2 = await res2.json();
+        var txt = data2 && data2.responseData && data2.responseData.translatedText;
+        if (!txt) throw new Error('返回为空');
+        return txt;
+      } catch (err2) {
+        throw new Error('翻译服务不可用（主端点超时，备用端点也失败）');
+      }
+    }
+  }
+
+  async function fetchWithTimeout(url, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    try {
+      var res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function parseGoogle(res) {
+    return res.json().then(function (data) {
+      if (!Array.isArray(data[0])) throw new Error('翻译服务返回格式异常');
+      return data[0].map(function (seg) { return seg[0]; }).join('');
+    });
   }
 
   /**
