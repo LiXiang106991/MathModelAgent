@@ -184,6 +184,35 @@
           await waitFor(function () { return Store.byIdB(nbk.id).status === 'reviewed'; });
         }
         check('C5 评价后 reviewed', Store.byIdB(nbk.id).status === 'reviewed' && Store.byIdB(nbk.id).rating === 5, Store.byIdB(nbk.id).status + '/' + Store.byIdB(nbk.id).rating);
+
+        // ---- D. 内容中心：视频学院 + 商经时报 ----
+        App.go('#/content'); await waitFor(function () { return !!document.querySelector('.tab-bar'); });
+        check('D1 内容中心 Tab 栏渲染', document.querySelectorAll('.tab').length === 2);
+        check('D2 视频卡渲染', document.querySelectorAll('.video-card').length >= 4, 'videos=' + document.querySelectorAll('.video-card').length);
+        // 视频模态
+        var vCard = document.querySelector('.video-card');
+        if (vCard) {
+          vCard.click();
+          await waitFor(function () { return !$('modal').hidden && !!document.querySelector('.video-embed iframe'); });
+          check('D3 视频模态含播放器', !!document.querySelector('.video-embed iframe'), document.querySelector('.video-embed iframe').src);
+          YQTUI.modal.close();
+        }
+        // 切到商经时报
+        App.contentTab('news'); await sleep(30);
+        check('D4 商经时报快讯卡渲染', document.querySelectorAll('.news-card').length >= 6, 'news=' + document.querySelectorAll('.news-card').length);
+        // 分类筛选
+        var nc = $('news-cat');
+        if (nc) { nc.value = '跨境电商'; nc.dispatchEvent(new Event('change')); await sleep(30); }
+        var filteredNews = document.querySelectorAll('.news-card').length;
+        check('D5 快讯分类筛选', filteredNews >= 1, 'filtered=' + filteredNews + ' 期望 跨境电商 至少1条');
+        // 快讯详情模态
+        var nCard = document.querySelector('.news-card');
+        if (nCard) {
+          nCard.click();
+          await waitFor(function () { return !$('modal').hidden && $('modal-body').textContent.indexOf('演示') > -1; });
+          check('D6 快讯详情模态（含演示标注）', $('modal-body').textContent.indexOf('演示') > -1);
+          YQTUI.modal.close();
+        }
       } catch (e) {
         check('EXCEPTION', false, e.message + (e.stack || '').split('\n')[1]);
       }

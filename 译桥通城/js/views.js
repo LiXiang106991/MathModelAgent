@@ -416,6 +416,72 @@
       }).join('') + '</div>';
   }
 
+  /* ---------------- 内容中心：视频学院 + 商经时报 ---------------- */
+  function content(c) {
+    c.innerHTML = [
+      '<div class="container">',
+      '<div class="section-head"><h2>' + t('content.title') + '</h2><span class="hint">' + t('content.sub') + '</span></div>',
+      '<div class="tab-bar" id="content-tabs">',
+      '<button type="button" class="tab" data-tab="videos" onclick="App.contentTab(\'videos\')">🎬 ' + t('content.videos') + '</button>',
+      '<button type="button" class="tab" data-tab="news" onclick="App.contentTab(\'news\')">📰 ' + t('content.news') + '</button>',
+      '</div>',
+      '<div id="content-body">' + videoList({}) + '</div>',
+      '</div>'
+    ].join('\n');
+    contentTabs = 'videos';
+    markTab();
+  }
+
+  var contentTabs = 'videos';
+  function markTab() {
+    document.querySelectorAll('#content-tabs .tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === contentTabs);
+    });
+  }
+
+  function videoList(filter) {
+    var q = (filter.q || '').toLowerCase();
+    var list = YQTDATA.videos.filter(function (v) {
+      return !q || (v.title + v.topic + v.channel + v.desc).toLowerCase().indexOf(q) > -1;
+    });
+    if (!list.length) return emptyHTML('没有匹配的视频');
+    return '<div class="grid grid-3">' + list.map(videoCard).join('') + '</div>';
+  }
+
+  function videoCard(v) {
+    return '<div class="card card-hover video-card" onclick="App.openVideo(\'' + v.id + '\')">' +
+      '<div class="v-thumb"><img src="https://img.youtube.com/vi/' + v.youtubeId + '/hqdefault.jpg" alt="' + U.esc(v.title) + '" loading="lazy" onerror="this.closest(\'.v-thumb\').classList.add(\'no-thumb\')">' +
+      '<span class="v-play">▶</span><span class="v-dur">' + U.esc(v.duration) + '</span></div>' +
+      '<h3>' + U.esc(v.title) + '</h3>' +
+      '<p class="v-meta">' + U.esc(v.channel) + ' · ' + U.esc(v.lang) + ' · <span class="tag tag-teal">' + U.esc(v.topic) + '</span></p>' +
+      '<p class="v-desc">' + U.esc(v.desc) + '</p></div>';
+  }
+
+  function newsList(filter) {
+    var q = (filter.q || '').toLowerCase();
+    var cat = filter.cat || '';
+    var list = YQTDATA.news.filter(function (n) {
+      if (cat && n.category !== cat) return false;
+      return !q || (n.title + n.summary + n.category).toLowerCase().indexOf(q) > -1;
+    });
+    var cats = unique(YQTDATA.news.map(function (n) { return n.category; }));
+    var filterBar = '<div class="card" style="margin-bottom:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+      '<input id="news-search" placeholder="' + t('content.searchNews') + '" style="flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;" oninput="App.filterNews()">' +
+      '<select id="news-cat" onchange="App.filterNews()" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13.5px;"><option value="">' + t('content.all') + '</option>' +
+      cats.map(function (x) { return '<option>' + U.esc(x) + '</option>'; }).join('') + '</select></div>';
+    var demoNote = '<p class="content-note">⚠️ ' + t('content.demoNote') + '</p>';
+    if (!list.length) return filterBar + demoNote + emptyHTML('没有匹配的快讯');
+    return filterBar + demoNote + '<div class="grid grid-2">' + list.map(newsCard).join('') + '</div>';
+  }
+
+  function newsCard(n) {
+    return '<div class="card card-hover news-card" onclick="App.openNews(\'' + n.id + '\')">' +
+      '<div class="n-head"><span class="tag tag-amber">' + U.esc(n.category) + '</span><span class="n-date">' + U.esc(n.date) + '</span></div>' +
+      '<h3>' + U.esc(n.title) + '</h3>' +
+      '<p class="n-summary">' + U.esc(n.summary) + '</p>' +
+      '<div class="n-foot">' + U.esc(n.source) + ' · 点击查看全文 →</div></div>';
+  }
+
   function emptyHTML(msg) {
     return '<div class="empty-state"><div class="es-icon">📭</div><p>' + U.esc(msg) + '</p></div>';
   }
@@ -425,6 +491,7 @@
   window.YQTViews = {
     home: home, post: post, hall: hall, orders: orders,
     review: review, billing: billing, experts: experts, expertsList: expertsList,
-    courses: courses, dashboard: dashboard
+    courses: courses, dashboard: dashboard,
+    content: content, videoList: videoList, newsList: newsList
   };
 })();

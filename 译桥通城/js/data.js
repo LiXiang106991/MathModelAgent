@@ -97,12 +97,35 @@
     { id: 'S06', name: '学生家教 C', lang: ['德'], level: '大三·德语专业', score: 89 },
   ];
 
+  // ---------- 视频学院（真实 YouTube 视频，ID 已验证可播） ----------
+  var videos = [
+    { id: 'v1', title: 'International Trade Explained（国际贸易入门）', channel: 'CNA Insider', topic: '贸易基础', lang: '英语', duration: '7:02', youtubeId: 'HfN8BnRJryQ', desc: '从贸易逆差、关税到世界贸易组织，15 分钟讲清国际贸易为何是全球经济最复杂的议题之一。' },
+    { id: 'v2', title: 'Basic INCOTERMS for Beginners（EXW/FOB/CFR/CIF/DAP/DDP）', channel: '供应链课堂', topic: '贸易术语', lang: '英语', duration: '8:46', youtubeId: 'iMdF7hEIHhU', desc: '用图表讲透 Incoterms 2020 六大常用术语：每个术语下买卖双方的风险与费用边界在哪里。' },
+    { id: 'v3', title: 'A Guide to Incoterms（GoGlobal）', channel: 'GoGlobal', topic: '贸易术语', lang: '英语', duration: '14:00', youtubeId: 'gXD5ajEfUR4', desc: '面向外贸新手的 Incoterms 全景指南：如何根据交易场景选择正确的贸易术语。' },
+    { id: 'v4', title: 'How Containerization Shaped the Modern World（集装箱化）', channel: 'TED-Ed', topic: '物流航运', lang: '英语', duration: '5:11', youtubeId: 'Gn7IoT_WSRA', desc: '一个 20 世纪 50 年代的集装箱如何让全球贸易成本下降 90%+，重塑现代世界市场。' },
+    { id: 'v5', title: 'The Complex Path to Sustainability（全球供应链可持续）', channel: 'TED Institute', topic: '供应链', lang: '英语', duration: '7:43', youtubeId: '5lgxdOTIrCo', desc: '企业在全球供应链中执行可持续发展面临的挑战：我们买到的产品到底从哪里来？' },
+  ];
+
+  // ---------- 商经时报（演示快讯，非真实新闻） ----------
+  var news = [
+    { id: 'n1', title: '深圳跨境电商综试区出新政：支持企业建设海外仓', category: '跨境电商', date: '2026-08-30', source: '商经时报', summary: '新政鼓励企业在主要目标市场布局海外仓，对符合条件的海外仓建设与租赁给予补贴。', content: '深圳市跨境电商综合试验区发布支持企业建设海外仓的专项政策。政策明确，对在欧美、东南亚等重点市场建设海外仓的企业，按照仓储面积与履约单量给予一次性补贴；同时优化 9810 报关模式，压缩清关时效。专家认为，海外仓本地化履约是跨境电商降本的关键一环。' },
+    { id: 'n2', title: '人民币汇率双向波动，出口企业加大锁汇比例', category: '汇率金融', date: '2026-08-29', source: '商经时报', summary: '近期汇率波动加大，外贸企业通过远期结汇锁定汇率的比例明显上升。', content: '受海外货币政策预期分化影响，近期人民币汇率双向波动加剧。多家出口企业表示，已将远期结汇（锁汇）比例从三成提高至五成以上，以规避汇率风险对利润的侵蚀。银行人士提示，企业应结合收汇周期理性选择锁汇窗口。' },
+    { id: 'n3', title: '红海绕行推高海运成本，40HQ 运价环比上涨约 15%', category: '物流航运', date: '2026-08-28', source: '商经时报', summary: '部分航线绕行好望角，欧线 40HQ 集装箱运价环比明显上行。', content: '受地缘局势影响，部分亚欧航线继续绕行好望角，有效运力收紧带动运价上行。本周欧线 40HQ 即期运价环比上涨约 15%，美线运价相对平稳。货代建议外贸企业提前 3-4 周安排订舱，并与买家协商运费分担条款。' },
+    { id: 'n4', title: 'RCEP 实施满五年：区域内关税减让累计超千亿元', category: '外贸政策', date: '2026-08-27', source: '商经时报', summary: 'RCEP 原产地规则利用率持续提升，企业享惠面扩大。', content: '《区域全面经济伙伴关系协定》（RCEP）实施满五年。海关数据显示，我国企业利用 RCEP 原产地证书享惠出口累计减免关税超千亿元，电子信息、纺织服装、农产品等行业受惠明显。' },
+    { id: 'n5', title: '第 137 届广交会闭幕：到会境外采购商创历史新高', category: '展会市场', date: '2026-08-26', source: '商经时报', summary: '本届广交会境外采购商到会人数同比明显增长，机电与家电类成交活跃。', content: '第 137 届中国进出口商品交易会（广交会）闭幕。本届到会境外采购商人数创历史新高，其中“一带一路”共建国家采购商占比过半。机电产品、家用电器、五金建材成交额居前，线下参展企业数字化营销能力显著增强。' },
+    { id: 'n6', title: 'AI 翻译工具冲击下，专业译员价值转向术语与审校', category: '行业观察', date: '2026-08-25', source: '商经时报', summary: '机器翻译普及后，人工译员的竞争力聚焦在行业术语与质量审校。', content: '随着免费机器翻译工具普及，通用文本翻译需求向 AI 迁移。行业调研显示，外贸企业最看重的译员能力已从“译得快”转向“译得准”：行业术语一致性、文化适配与最终审校成为专业译员的核心价值，这与本平台“AI 校准 + 教师终审”的双重保障思路一致。' },
+    { id: 'n7', title: '欧盟收紧 CE 认证要求，出口电子电器需关注新规', category: '质检认证', date: '2026-08-24', source: '商经时报', summary: '新版指令对电磁兼容与有害物质限量提出更严要求，过渡期一年。', content: '欧盟对部分电子电器产品的 CE 认证实施细则进行更新，对电磁兼容性测试与 RoHS 有害物质限量提出更严格要求，并给出一年过渡期。出口企业需同步更新技术文件并重新评估供应商合规性，避免清关受阻。' },
+    { id: 'n8', title: '有机认证农产品出海提速：欧美市场溢价明显', category: '农产品', date: '2026-08-23', source: '商经时报', summary: '获得有机认证的中国农产品在欧洲市场售价溢价约 30%-50%。', content: '随着海外消费者对食品安全与可持续农业关注度提升，取得有机认证的中国茶叶、坚果、果蔬等农产品在欧美市场溢价明显，部分品类溢价达 30%-50%。企业需同步完善植物检疫证书与溯源体系。' },
+  ];
+
   window.YQTDATA = {
     enterprises: enterprises,
     students: students,
     teachers: teachers,
     orders: orders,
     bookings: bookings,
+    videos: videos,
+    news: news,
     samples: [
       { name: '销售合同（中文）', text: SAMPLE_CN },
       { name: '德国客户询盘（英文）', text: SAMPLE_EN },

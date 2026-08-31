@@ -10,10 +10,10 @@
   var t = function (k) { return YQTI18N.t(k); };
 
   var NAV = {
-    enterprise: [['home', '#/home'], ['post', '#/post'], ['orders', '#/orders'], ['billing', '#/billing'], ['dashboard', '#/dashboard']],
-    student: [['home', '#/home'], ['hall', '#/hall'], ['orders', '#/orders'], ['courses', '#/courses'], ['billing', '#/billing'], ['dashboard', '#/dashboard']],
-    teacher: [['home', '#/home'], ['review', '#/review'], ['billing', '#/billing'], ['dashboard', '#/dashboard']],
-    parent: [['home', '#/home'], ['experts', '#/experts'], ['courses', '#/courses'], ['dashboard', '#/dashboard']]
+    enterprise: [['home', '#/home'], ['post', '#/post'], ['orders', '#/orders'], ['billing', '#/billing'], ['content', '#/content'], ['dashboard', '#/dashboard']],
+    student: [['home', '#/home'], ['hall', '#/hall'], ['orders', '#/orders'], ['courses', '#/courses'], ['billing', '#/billing'], ['content', '#/content'], ['dashboard', '#/dashboard']],
+    teacher: [['home', '#/home'], ['review', '#/review'], ['billing', '#/billing'], ['content', '#/content'], ['dashboard', '#/dashboard']],
+    parent: [['home', '#/home'], ['experts', '#/experts'], ['courses', '#/courses'], ['content', '#/content'], ['dashboard', '#/dashboard']]
   };
 
   var VIEWS = {
@@ -26,6 +26,7 @@
     experts: YQTViews.experts,
     courses: YQTViews.courses,
     dashboard: YQTViews.dashboard,
+    content: YQTViews.content,
     workbench: function (c, p) { YQTWorkbench.render(c, Store.byId(p.id)); }
   };
 
@@ -75,7 +76,7 @@
     Store.setRole(role);
     var sel = document.getElementById('role-select');
     if (sel) sel.value = role;
-    if (!/^(home|post|hall|orders|review|billing|experts|courses|dashboard)$/.test(parseHash().view)) {
+    if (!/^(home|post|hall|orders|review|billing|experts|courses|dashboard|content)$/.test(parseHash().view)) {
       location.hash = '#/home';
     }
     render();
@@ -244,6 +245,50 @@
       U.modal.close();
       render();
     }
+  };
+
+  /* ---- 内容中心：视频 / 商经时报 ---- */
+  App.contentTab = function (tab) {
+    var body = document.getElementById('content-body');
+    if (!body) return;
+    body.innerHTML = tab === 'news' ? YQTViews.newsList({}) : YQTViews.videoList({});
+    document.querySelectorAll('#content-tabs .tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    window.__contentTab = tab;
+  };
+
+  App.filterNews = function () {
+    var q = document.getElementById('news-search');
+    var cat = document.getElementById('news-cat');
+    var listEl = document.querySelector('#content-body');
+    if (!listEl) return;
+    listEl.innerHTML = YQTViews.newsList({ q: q ? q.value : '', cat: cat ? cat.value : '' });
+  };
+
+  App.filterVideos = function () {
+    var q = document.getElementById('video-search');
+    var listEl = document.querySelector('#content-body');
+    if (!listEl) return;
+    listEl.innerHTML = YQTViews.videoList({ q: q ? q.value : '' });
+  };
+
+  App.openVideo = function (id) {
+    var v = YQTDATA.videos.find(function (x) { return x.id === id; });
+    if (!v) return;
+    U.modal.open('🎬 ' + U.esc(v.title),
+      '<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/' + v.youtubeId + '?rel=0" title="' + U.esc(v.title) + '" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>' +
+      '<div style="margin-top:12px;font-size:13px;color:var(--ink-soft);line-height:1.8;">' + U.esc(v.desc) + '</div>' +
+      '<p style="font-size:11.5px;color:var(--ink-faint);margin-top:8px;">' + U.esc(v.channel) + ' · ' + U.esc(v.lang) + ' · ' + U.esc(v.duration) + ' ｜ 视频转载自 YouTube（国内网络可能需代理播放）</p>');
+  };
+
+  App.openNews = function (id) {
+    var n = YQTDATA.news.find(function (x) { return x.id === id; });
+    if (!n) return;
+    U.modal.open('📰 ' + U.esc(n.title),
+      '<div style="margin-bottom:10px;"><span class="tag tag-amber">' + U.esc(n.category) + '</span> <span style="font-size:12px;color:var(--ink-faint);">' + U.esc(n.date) + ' · 来源 ' + U.esc(n.source) + '</span></div>' +
+      '<p style="font-size:14px;line-height:2;">' + U.esc(n.content) + '</p>' +
+      '<p style="font-size:11.5px;color:var(--ink-faint);">⚠️ 本快讯为演示环境模拟内容，非真实新闻。</p>');
   };
 
   /* ---- 专家库筛选 / 重置 ---- */
