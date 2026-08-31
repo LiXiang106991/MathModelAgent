@@ -21,6 +21,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden 属性必须始终隐藏 —— 防止 .modal 等元素的 display 覆盖浏览器 UA 规则（.modal{display:flex} 曾导致模态常驻遮挡页面） */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
