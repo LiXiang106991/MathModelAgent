@@ -12,7 +12,7 @@
 %    - 西文正文：Times New Roman；代码等宽：Menlo（缺失时回退到默认字体）。
 %  编译方式：xelatex main.tex （需运行两遍以生成目录）
 % =============================================================================
-\documentclass[fontset=mac, 12pt, a4paper]{ctexart}
+\documentclass[fontset=windows, 12pt, a4paper]{ctexart}
 
 % ---------- 页面：A4，上下左右 2.5cm ----------
 \usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
@@ -81,6 +81,10 @@
   keepspaces=true,
 }
 
+% ---------- 图片 ----------
+\usepackage{graphicx}
+\usepackage{float}
+
 % ---------- 页码：底部居中 ----------
 \pagestyle{plain}
 
@@ -144,17 +148,27 @@
 \begin{document}
 
 % 封面（不编号）
-\papertitle{论文标题}
+\papertitle{基于混合效应与分组时点优化模型的 NIPT 筛查方案及女胎异常判定研究}
 
-% 摘要页（不编号）
+% 摘要页（不编号，限一页）
 \abstractcn{%
-  中文摘要内容：问题概述 + 每个子问题的方法和数值结果 + 结论%
+本文针对 NIPT 的差异化时点与女胎异常判定问题，基于某地区男胎 1082 行/273 妊娠、女胎 605 行/160 妊娠的
+纵向重复测量数据，按“关系建模—分组时点优化—多因素稳健化—异常判定”路线建立四个问题的模型并给出检验。
+针对问题一，针对同一妊娠多次检测相关、个体差异大，建立以妊娠为随机截距的混合效应模型
+$Y_{\%}=13.75-0.297g+0.0164g^2-0.186\,\mathrm{BMI}$，孕周、孕周平方与基线 BMI 均显著（$p\le0.025$），
+妊娠间方差约占 $74\%$，印证必须采用重复测量建模。针对问题二，用“连续达标周”消除左删失引起的覆盖率
+锯齿，以组内达标覆盖率首次达 $q=90\%$ 的最早周为候选时点，按题干三档细化的等效风险函数 $r(w)$ 建立
+“BMI 切点+每组时点”的 0-1 组合优化，用精确枚举与遗传算法求解；最优 4 组时点为 BMI $[20,29)\to18$ 周、
+$[29,34)\to15$ 周、$[34,36)\to17$ 周、$\ge36\to22$ 周，总风险较统一时点(17 周)降 $12.4\%$，
+蒙特卡洛($\sigma\approx0.46$ 个百分点)显示时点漂移 $\le\pm2$ 周。针对问题三，引入身高体重年龄并建立
+probit 达标概率模型，BMI/体重显著($p<0.01$)、年龄身高不显著；保守口径下主组最迟 19 周、高 BMI 组 22 周，
+与问题二方向一致，误差留裕度后时点仅后移 1--2 周。针对问题四，在妊娠层以 AB 标注为标签建立 Logistic
+判定，核心特征为妊娠内最低 $X$ 染色体浓度，5 折交叉验证 AUC 约 0.71，Youden 阈值下灵敏度 0.68、特异度
+0.74，并对照随机森林/梯度提升说明 $X$ 浓度独大；鉴于 AB 与染色体 $Z$ 判读脱钩、无出生结局对照，模型定位
+为高危提示并如实报告局限。全文结果经独立重算、多随机种子与三算法互验，可复现、口径一致。%
 }{%
-  关键词1 \quad 关键词2 \quad 关键词3%
+NIPT \quad 胎儿游离DNA浓度 \quad 混合效应模型 \quad 0-1优化与遗传算法 \quad Logistic判定%
 }
-
-% 目录页（页码从 1 开始）
-\tocpage
 
 \input{sections/1_restatement}
 \input{sections/2_analysis}
@@ -163,12 +177,11 @@
 \input{sections/5_problem1}
 \input{sections/6_problem2}
 \input{sections/7_problem3}
-\input{sections/8_sensitivity}
-\input{sections/9_evaluation}
+\input{sections/8_problem4}
+\input{sections/9_sensitivity}
+\input{sections/10_evaluation}
 
 \newpage
 \referencescn
-\newpage
-\appendixcn
 
 \end{document}

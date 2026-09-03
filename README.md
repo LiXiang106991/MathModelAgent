@@ -71,7 +71,7 @@
 
 **内置 11 个可直接运行的 Python 实现**：
 
-`ahp.py`、`entropy_topsis.py`、`grey_relation.py`、`grey_prediction.py`、`nsga2.py`、`random-forest.py`、`simulated.py`、`shortest-pash.py`、`linear_regression_utils.py`、`xgboost_demo.py`、`LSTM_Model_Solver.py`
+`ahp.py`、`entropy_topsis.py`、`grey_relation.py`、`grey_prediction.py`、`nsga2.py`、`random-forest.py`、`simulated.py`、`shortest-pash.py`、`linear_regression_utils.py`、`xgboost_demo_run.py`、`LSTM_Model_Solver.py`
 
 ### 数据工具链（`mathmodel-data-tools`）
 
@@ -367,7 +367,7 @@ math-model-method.md/   → 方法知识库（五类方法 + 11 个 Python 实�
 │   ├── simulated.py       模拟退火实现
 │   ├── shortest-pash.py   最短路实现
 │   ├── linear_regression_utils.py 线性回归工具
-│   ├── xgboost_demo.py    XGBoost 完整建模示例
+│   ├── xgboost_demo_run.py XGBoost 完整建模示例（本地可跑版）
 │   └── LSTM_Model_Solver.py LSTM 时序建模求解器
 
 tools/                  → 数据工具链脚本（配合 mathmodel-data-tools 技能）

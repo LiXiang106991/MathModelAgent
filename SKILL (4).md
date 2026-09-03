@@ -12,7 +12,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 
 ## 数学建模规范参考
 
-如需领域判断，读取 `../_references/math_modeling_norms.md` 中的"论文写作""图表与可视化"和"非数据图工具选择"小节。该文件只作为规范知识库，论文结构仍按国赛模板和当前赛题内容决定。
+该文件只作为规范知识库，论文结构仍按国赛模板和当前赛题内容决定。
 
 ## 数学建模论文写作具体参考
 本 skill 是一套工程执行工作流，只负责图片插入、模板选用、编译命令、章节拆分等，并非内容层面的写作教程，具体的模型描述与选择，赛题分析，各部分内容编写和论文排版书写格式请遵循 `mathmodel-writing-template`和 `main.tex`
@@ -22,11 +22,10 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 本技能捆绑国赛（CUMCM）模板，位于：
 
 ```text
-templates/zh/cumcm/main.typ         # Typst 模板
-templates/zh/cumcm-latex/main.tex   # LaTeX 模板
-```
+mathmodel-writing-template.md   # LaTeX 模板
 
-两套引擎均覆盖国赛 cumcm 模板。仓库根目录另提供可直接使用的 `main.tex`（对应 `zh/cumcm-latex`）。
+
+引擎覆盖国赛 cumcm 模板。仓库根目录另提供可直接使用的 `main.tex`。
 
 
 

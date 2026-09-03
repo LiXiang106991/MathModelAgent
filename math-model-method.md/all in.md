@@ -68,7 +68,7 @@ description: 全国大学生数学建模竞赛（国赛）常用建模方法知�
 | `simulated.py` | 模拟退火 |
 | `shortest-pash.py` | 最短路 |
 | `linear_regression_utils.py` | 线性回归工具 |
-| `xgboost_demo.py` | XGBoost 完整建模示例 |
+| `xgboost_demo_run.py` | XGBoost 完整建模示例（Windows 本地可跑版，含基线对比） |
 | `LSTM_Model_Solver.py` | LSTM 时序建模求解器 |
 
 ## 通用建模流程建议

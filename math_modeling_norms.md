@@ -15,13 +15,6 @@
 | [非数据图工具选择](#非数据图工具选择) | `4drawio` `5writing` |
 | [论文写作](#论文写作) | `5writing` |
 | [论文验收与一致性](#论文验收与一致性) | `6verity` |
-| [模型大分类与选型速查](#模型大分类与选型速查) | `2analysis-modeling` |
-| [评价类模型详细指南](#评价类模型详细指南) | `2analysis-modeling` `3coding-visual` |
-| [预测类模型详细指南](#预测类模型详细指南) | `2analysis-modeling` `3coding-visual` |
-| [优化类模型详细指南](#优化类模型详细指南) | `2analysis-modeling` `3coding-visual` |
-| [机理/动力学类模型详细指南](#机理动力学类模型详细指南) | `2analysis-modeling` `3coding-visual` |
-| [图论与网络类模型](#图论与网络类模型) | `2analysis-modeling` `3coding-visual` |
-| [统计分析与机器学习](#统计分析与机器学习) | `2analysis-modeling` `3coding-visual` |
 | [论文写作规范补充](#论文写作规范补充) | `5writing` |
 
 ---
@@ -170,7 +163,8 @@
   空间离散演化 → 元胞自动机
 ```
 
----
+--- 
+具体模型方法原理及处理流程和模型选择触发条件、适用场景，请参考 `@math-model-selection.md` 和 `@math-model-method.md'`还有 `综合类算法说明.md`
 
 ## 评价类模型详细指南
 
