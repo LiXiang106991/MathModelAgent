@@ -6,7 +6,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 
 # 编程实现与数据图表生成
 
-本 skill 承接 `2analysis-modeling`。目标是把 `reports/ANALYSIS_MODELING_REPORT.md` 里的模型和算法落实为可复现程序，跑出可信结果，并通过SPSS软件或其他方式生成论文中需要的数据型图表。
+本 skill 承接 `2analysis-modeling`。目标是把 `reports/ANALYSIS_MODELING_REPORT.md` 里的模型和算法落实为可复现程序，跑出可信结果，生成论文中需要的数据型图表。
 
 ## 数学建模规范参考
 
@@ -80,5 +80,4 @@ AI 在实现、求解和作图过程中，必须把关键中间过程保存成�
 - 中文论文图表使用中文坐标轴和图例；英文论文使用英文。
 - 不生成流程图/架构图/路线图。
 
-本电脑已安装用于统计分析、实现结果可视化的SPSS软件，操作方法或运行方式详见` @SPSS_数学建模国赛技能手册.md`与` @SPSS_数学建模国赛技能手册.json`。如果问题属于回归分析、预测建模等，可调用SPSS API，在这个软件上操控，实现数据可视化，构造图表。
 图表可以由主程序或独立脚本生成，不强制固定脚本名。无论采用哪种方式，都必须保存图表对应的数据来源和生成记录。

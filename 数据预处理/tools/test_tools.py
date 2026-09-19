@@ -225,6 +225,31 @@ def test_l1_dimension_and_nodate():
     print("PASS test_l1_dimension_and_nodate")
 
 
+def test_bool_column_no_crash():
+    """布尔列（是否/flag）不得被当作数值列 —— 否则 describe() 丢列导致长度不匹配崩溃。
+
+    回归：2026-09-11 附件3 长表含「是否恒零小时」(bool)，gen_data_profile 崩在
+    `st["总和"] = [...]`（Length of values (11) does not match length of index (10)）。
+    """
+    p = _tmp("t_bool.csv")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("日期,数值,是否命中\n"
+                "2025-01-01,1,True\n2025-01-02,2,False\n2025-01-03,3,True\n")
+
+    rc, out = _run_quiet(gen_data_profile.main, p, "--sample", "2")
+    assert rc == 0, "含布尔列时 gen_data_profile 不应崩溃"
+    assert "数值列分布" in out and "是否命中" in out, "布尔列应作为类别列展示"
+
+    rc, out = _run_quiet(query_data.main, "describe", p)
+    assert rc == 0 and "数值" in out, "含布尔列时 query_data describe 不应崩溃"
+
+    rc, out = _run_quiet(query_data.main, "describe", p, "--cols", "数值,是否命中")
+    assert rc == 0 and "数值" in out, "显式指定布尔列也不应崩溃"
+
+    os.remove(p)
+    print("PASS test_bool_column_no_crash")
+
+
 if __name__ == "__main__":
     test_encoding_gbk()
     test_to_markdown_truncate()
@@ -233,4 +258,5 @@ if __name__ == "__main__":
     test_group_encoding()
     test_l1_fact_table()
     test_l1_dimension_and_nodate()
+    test_bool_column_no_crash()
     print("\n全部通过 ✅")

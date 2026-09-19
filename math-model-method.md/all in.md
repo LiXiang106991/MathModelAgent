@@ -25,6 +25,7 @@ description: 全国大学生数学建模竞赛（国赛）常用建模方法知�
 | [XGBoost 建模技能手册](xgboost_skill.md) | 梯度提升树全流程、调参策略、SHAP 可解释性 |
 | [LSTM 模型技能文档](LSTM_Model_Skill.md) | 长短期记忆网络、时序建模框架、训练与检验 |
 | [PCA 建模技能片段](PCA建模Skill技能片段_全流程版.md) | 主成分分析 12 步闭环、适用与禁用场景 |
+| [数据图表输出规范](数据图表输出规范.md) | matplotlib 中文出图规范、配色、PDF/PNG/SVG 导出与交付清单 |
 
 ## 快速索引
 
@@ -70,6 +71,7 @@ description: 全国大学生数学建模竞赛（国赛）常用建模方法知�
 | `linear_regression_utils.py` | 线性回归工具 |
 | `xgboost_demo_run.py` | XGBoost 完整建模示例（Windows 本地可跑版，含基线对比） |
 | `LSTM_Model_Solver.py` | LSTM 时序建模求解器 |
+| `figure_style.py` | 通用出图样式库（中文/西文字体回退、统一配色、save_fig 多格式导出），配套《数据图表输出规范》 |
 
 ## 通用建模流程建议
 

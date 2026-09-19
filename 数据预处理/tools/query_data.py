@@ -57,16 +57,22 @@ def cmd_schema(df, args):
     print(to_markdown(out, max_rows=60))
 
 
+def _is_real_numeric(s):
+    """真数值列：**排除 bool**（`describe()` 会丢弃 bool，混入会导致长度不匹配崩溃）。"""
+    return pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s)
+
+
 def cmd_describe(df, args):
-    num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+    num = [c for c in df.columns if _is_real_numeric(df[c])]
     if args.cols:
-        num = [c for c in args.cols.split(",") if c in df.columns and pd.api.types.is_numeric_dtype(df[c])]
+        num = [c for c in args.cols.split(",") if c in df.columns and _is_real_numeric(df[c])]
     if not num:
         print("（没有可用的数值列）")
         return
-    st = df[num].describe(percentiles=[0.25, 0.5, 0.75]).T
+    sub = df[num]
+    st = sub.describe(percentiles=[0.25, 0.5, 0.75]).T
     st = st[["count", "mean", "std", "min", "25%", "50%", "75%", "max"]]
-    st["零值占比"] = [(df[c] == 0).mean() for c in num]
+    st["零值占比"] = [(sub[c] == 0).mean() for c in st.index]   # 以 st.index 为准
     st = st.reset_index().rename(columns={"index": "列名"})
     print(to_markdown(st, max_rows=60))
 

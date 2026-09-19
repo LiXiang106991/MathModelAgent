@@ -58,6 +58,14 @@ try:
 except Exception:
     pass
 
+_ILLEGAL_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def _safe_name(s):
+    """列名 -> 安全文件名段(仅用于磁盘文件名; CSV 内列头保持原名不变)。"""
+    out = _ILLEGAL_NAME.sub("_", str(s)).strip().rstrip(". ")
+    return out or "_"
+
 try:
     from tools.csv_io import to_markdown  # 从项目根目录运行时
 except ImportError:
@@ -112,7 +120,14 @@ def _column_info(df):
             sample = s.dropna().head(5000)
             row["nunique"] = int(s.nunique())
             if not sample.empty:
-                parsed = pd.to_datetime(sample, errors="coerce")
+                # 解析可能整体失败(如 "0:00+1" 被当作 UTC+1 与纯 time 对象混型 → Mixed timezones)。
+                # 这类列本就不是日期列, 应降级为 object, 不该让整次构建崩掉。
+                try:
+                    parsed = pd.to_datetime(sample, errors="coerce")
+                except (ValueError, TypeError):
+                    row["kind"] = "object"
+                    info[c] = row
+                    continue
                 rate = float(parsed.notna().mean())
                 if rate >= PARSE_RATE:
                     years = parsed.dt.year.dropna()
@@ -234,7 +249,11 @@ def materialize(path, out, date=None, groups=None, measures=None, where=None):
     groups = [g for g in groups if g != date and info.get(g, {}).get("kind") != "datetime"]
 
     if date:
-        df[date] = pd.to_datetime(df[date], errors="coerce")
+        try:
+            df[date] = pd.to_datetime(df[date], errors="coerce")
+        except (ValueError, TypeError) as e:
+            raise SystemExit(f"日期列 {date!r} 解析失败（{e}）。"
+                             f"该列可能不是日期列, 请用 --date 显式指定正确的列。") from e
         df = df.dropna(subset=[date]).sort_values(date)
 
     stem = os.path.splitext(os.path.basename(path))[0]
@@ -254,8 +273,9 @@ def materialize(path, out, date=None, groups=None, measures=None, where=None):
         vc = df[g].value_counts(dropna=False).rename_axis(g).reset_index(name="行数")
         if len(vc) > MAX_CAT:
             vc = vc.head(MAX_CAT)
-        vc.to_csv(os.path.join(d, f"_vc_{g}.csv"), index=False, encoding="utf-8-sig")
-        tables.append(f"_vc_{g}.csv")
+        fn = f"_vc_{_safe_name(g)}.csv"
+        vc.to_csv(os.path.join(d, fn), index=False, encoding="utf-8-sig")
+        tables.append(fn)
 
     # ---- 逐列统计总览 ----
     overview = []

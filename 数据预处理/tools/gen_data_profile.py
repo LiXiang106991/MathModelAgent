@@ -38,7 +38,15 @@ from csv_io import read_csv, to_markdown
 # 列类型判定
 # ---------------------------------------------------------------------------
 def _num_cols(df):
-    return [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+    """数值列：**排除 bool**。
+
+    ⚠️ `is_numeric_dtype(bool)` 在 pandas 中返回 True，但 `DataFrame.describe()` 会
+    **丢弃 bool 列**；二者不一致会让 `_section_numeric` 里 `st["总和"] = [...]` 长度
+    对不上而崩（2026-09-11 附件3 实测触发：长表含「是否恒零小时」布尔列）。
+    此处统一按"真数值"口径，bool 列归入类别列展示。
+    """
+    return [c for c in df.columns
+            if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c])]
 
 
 def _dt_cols(df):
@@ -117,10 +125,12 @@ def _section_sample(df, n):
 def _section_numeric(df, num_cols, prec=3):
     if not num_cols:
         return "（无数值列）"
-    st = df[num_cols].describe(percentiles=[0.25, 0.5, 0.75]).T
+    sub = df[num_cols]
+    st = sub.describe(percentiles=[0.25, 0.5, 0.75]).T
     st = st[["count", "mean", "std", "min", "25%", "50%", "75%", "max"]]
-    st["总和"] = [df[c].sum() for c in num_cols]
-    st["零值占比"] = [(df[c] == 0).mean() for c in num_cols]
+    # 以 st.index 为准（而非 num_cols）：describe 可能丢弃某些列，用原列表会长度不符
+    st["总和"] = [sub[c].sum() for c in st.index]
+    st["零值占比"] = [(sub[c] == 0).mean() for c in st.index]
     st = st.reset_index().rename(columns={"index": "列名"})
     return to_markdown(st, prec=prec, max_rows=60)
 
