@@ -1,0 +1,68 @@
+{
+  "title": "MathModelAgent Skills",
+  "description": "数学建模国赛（CUMCM）全流程自动化 Skills：赛题分析、建模、编码绘图、论文撰写（LaTeX/Typst）与验证验收。",
+  "pathBase": "skills/",
+  "sections": [
+    {
+      "title": "工作流 Skills（按顺序使用）",
+      "skills": [
+        "2analysis-modeling/SKILL.md",
+        "3coding-visual/SKILL.md",
+        "4drawio/SKILL.md",
+        "5writing/SKILL.md",
+        "6verity/SKILL.md"
+      ]
+    },
+    {
+      "title": "工具 Skills",
+      "skills": [
+        "typst-author/SKILL.md",
+        "mathmodel-figure-templates/SKILL.md",
+        "mathmodel-data-tools/SKILL.md",
+        "mcm-model-typeset/SKILL.md",
+        "paper-typesetting-audit/SKILL.md",
+        "bzd-review-paper/SKILL.md"
+      ]
+    },
+    {
+      "title": "知识库与内部依赖",
+      "skills": [
+        "math-modeling-methods/SKILL.md",
+        "mathmodel-data-tools/tools",
+        "_references",
+        "5writing/templates/mathmodel-writing-template.md",
+        "5writing/templates/国赛论文_模型建立写作模板.md",
+        "5writing/templates/国赛论文_模型建立要点.md",
+        "5writing/templates/灵敏度分析写作模板.md",
+        "5writing/templates/main.tex"
+      ]
+    },
+    {
+      "title": "参考文档（供技能按需读取）",
+      "skills": [
+        "_references/验证报告.md",
+        "mathmodel-data-tools/数据应对手册.md",
+        "mathmodel-data-tools/prompt.md",
+        "math-modeling-methods/数据图表输出规范.md",
+        "math-modeling-methods/figure_style.py",
+        "aigc-layer1-check/QUICK_CHECK_CARD.md",
+        "aigc-layer1-check/references/layer1-enhanced-detection.md",
+        "bzd-review-paper/references/atomic-deduction-scoring.md"
+      ]
+    }
+  ],
+  "declaredButMissingInRepo": [
+    "1start-mathmodel/SKILL.md",
+    "doctor/SKILL.md",
+    "math-model-selection/SKILL.md",
+    "_references/math_modeling_norms.md",
+    "_references/SPSS_数学建模国赛技能手册.md",
+    "_references/综合类算法说明.md",
+    "math-modeling-methods/evaluation.md",
+    "math-modeling-methods/xgboost_skill.md",
+    "math-modeling-methods/LSTM_Model_Skill.md",
+    "math-modeling-methods/PCA建模Skill技能片段_全流程版.md",
+    "math-modeling-methods/ 其余 9 个 Python 实现",
+    "bzd-review-paper/references/ 其余文档、scripts/ 与 assets/"
+  ]
+}

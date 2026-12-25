@@ -118,4 +118,4 @@ python tools/test_tools.py
 
 - `tools/README.md` — 三个工具的完整命令参考
 - `数据应对手册.md` — 数据处理的完整战术流程（任何赛题通用）
-- `math_modeling_norms.md` — 防幻觉、数值一致性等规范细则
+- `../_references/math_modeling_norms.md` — 防幻觉、数值一致性等规范细则（共享规范）

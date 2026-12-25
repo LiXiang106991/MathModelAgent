@@ -15,17 +15,21 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Agent, WebSearch, WebFetc
 该文件只作为规范知识库，论文结构仍按国赛模板和当前赛题内容决定。
 
 ## 数学建模论文写作具体参考
-本 skill 是一套工程执行工作流，只负责图片插入、模板选用、编译命令、章节拆分等，并非内容层面的写作教程，具体的模型描述与选择，赛题分析，各部分内容编写和论文排版书写格式请遵循 `mathmodel-writing-template`和 `main.tex`
+本 skill 是一套工程执行工作流，只负责图片插入、模板选用、编译命令、章节拆分等，并非内容层面的写作教程，具体的模型描述与选择，赛题分析，各部分内容编写和论文排版书写格式请遵循 `templates/mathmodel-writing-template.md` 和 `templates/main.tex`
 
 ## 模板族
 
 本技能捆绑国赛（CUMCM）模板，位于：
 
 ```text
-mathmodel-writing-template.md   # LaTeX 模板
+templates/mathmodel-writing-template.md   # 国赛论文写作规范蒸馏版
+templates/main.tex                        # 国赛 LaTeX 模板（xelatex，可直接编译）
+templates/国赛论文_模型建立写作模板.md     # 「模型建立」章节写作模板
+templates/国赛论文_模型建立要点.md         # 不同题型模型建立要点
+templates/灵敏度分析写作模板.md            # 灵敏度分析章节模板
+```
 
-
-引擎覆盖国赛 cumcm 模板。仓库根目录另提供可直接使用的 `main.tex`。
+引擎覆盖国赛 cumcm 模板；上述 `templates/main.tex` 可直接复制为论文入口使用，步骤 2 中的 `templates/zh/cumcm*` 为完整安装后的扩展模板路径。
 
 
 

@@ -13,7 +13,7 @@ figure_style.py —— 数学建模国赛 · 通用出图样式库（任何赛�
 
 用法：
     import sys, os
-    sys.path.insert(0, r"<本仓库>/math-model-method.md")   # 把本文件所在目录加进路径即可
+    sys.path.insert(0, r"<本仓库>/skills/math-modeling-methods")   # 把本文件所在目录加进路径即可
     import figure_style as fs
     fs.setup(style="cn-serif")        # 或 "cn"（黑体风格）/ "en"（纯英文）
     import matplotlib.pyplot as plt
@@ -22,7 +22,7 @@ figure_style.py —— 数学建模国赛 · 通用出图样式库（任何赛�
     ax.plot(x, y, color=fs.C[0], label="方案A")
     fs.save_fig(fig, "p2_收敛曲线", folder="figures")       # 自动存 figures/p2_收敛曲线.{png,pdf}
 
-自查：python -X utf8 figure_style.py    —— 会生成 demo 图到 ../reports/figures/ 验证本机字体。
+自查：python -X utf8 figure_style.py    —— 会生成 demo 图到 skills/reports/figures/ 验证本机字体。
 """
 from __future__ import annotations
 

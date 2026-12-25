@@ -57,7 +57,7 @@
 
 内置 **国赛 B/C 题关键词快速匹配库**、组合模型使用策略（评价+排序、预测+优化、整数规划+图论等）与"模型选择口诀"，覆盖国赛 A/B/C 题从读题到定模型的完整决策链。
 
-### 方法知识库（`math-model-method.md`）
+### 方法知识库（`skills/math-modeling-methods/`）
 
 覆盖五大类方法：
 
@@ -101,7 +101,7 @@
 | `SPSS_数学建模国赛技能手册.md` + `.json` | SPSS 统计分析六大模块：操作教学、结果解读、论文呈现、方法选择、语法提效、工具对比。`3coding-visual` 在做回归/预测时按需调用 |
 | `数据应对手册.md` | 数据处理**战术手册**：任何赛题、任何年份通用的完整数据流程 |
 | `综合类算法说明.md` | 模拟仿真、博弈论、排队论、元胞自动机、马尔科夫链等跨领域算法说明 |
-| `国赛论文_模型建立书写模板.md` | 基于 2020–2024 国赛国一论文提炼的「模型建立」章节写作模板，`5writing` 依据之一 |
+| `国赛论文_模型建立写作模板.md` | 基于 2020–2024 国赛国一论文提炼的「模型建立」章节写作模板，`5writing` 依据之一 |
 
 ### 内部依赖
 
@@ -124,28 +124,20 @@
 
 ### 安装映射
 
-仓库以扁平形式存放各技能的 SKILL 内容，按以下映射安装为 Claude Code 技能目录：
+项目全部内容文件已按用途与依赖归档到统一目录 `skills/`，其层级与 Claude Code 的 `.claude/skills/` 安装布局一一对应，直接整目录复制即可（无需再逐个重命名 `SKILL (n).md`）：
 
-| 仓库文件 | 安装到 `.claude/skills/` |
+| 统一目录 | 归档内容 |
 | --- | --- |
-| `SKILL.md` | `1start-mathmodel/SKILL.md` |
-| `SKILL (1).md` | `2analysis-modeling/SKILL.md` |
-| `SKILL (2).md` | `3coding-visual/SKILL.md` |
-| `SKILL (3).md` | `4drawio/SKILL.md` |
-| `SKILL (4).md` | `5writing/SKILL.md` |
-| `SKILL (5).md` | `6verity/SKILL.md` |
-| `doctor.md` | `doctor/SKILL.md` |
-| `typst-author.md` | `typst-author/SKILL.md` |
-| `math-model-selection.md` | `math-model-selection/SKILL.md` |
-| `mathmodel-figure-templates.md` | `mathmodel-figure-templates/SKILL.md` |
-| `mathmodel-data-tools.md` | `mathmodel-data-tools/SKILL.md` |
-| `tools/` | `mathmodel-data-tools/tools/`（数据工具脚本） |
-| `math-model-method.md/` | `math-model-method.md/`（知识库目录） |
-| `math_modeling_norms.md` | `_references/SKILL.md`（共享规范） |
-| `mathmodel-writing-template.md`、`国赛论文_模型建立书写模板.md`、`main.tex` | `5writing/`（国赛写作模板与 LaTeX 模板） |
-| `SPSS_数学建模国赛技能手册.md`、`.json` | `_references/`（SPSS 统计分析手册） |
-| `数据应对手册.md` | `_references/`（数据处理战术手册） |
-| `综合类算法说明.md` | `_references/`（综合类算法说明） |
+| `skills/2analysis-modeling/` … `skills/6verity/` | 工作流阶段技能，每个目录内为 `SKILL.md` |
+| `skills/5writing/templates/` | 国赛写作模板、LaTeX 主模板 `main.tex`、灵敏度分析模板 |
+| `skills/mathmodel-data-tools/` | 数据工具链技能、`数据应对手册.md`、`prompt.md` 与 `tools/` 下 7 个脚本 |
+| `skills/math-modeling-methods/` | 方法知识库（`SKILL.md`、优化/预测文档、AHP/最短路实现、出图样式库与规范） |
+| `skills/typst-author/`、`skills/mathmodel-figure-templates/`、`skills/mcm-model-typeset/`、`skills/paper-typesetting-audit/` | 独立工具技能 |
+| `skills/bzd-review-paper/`、`skills/aigc-layer1-check/` | 论文评审与 AIGC 检测资料（含 `references/` 依赖文档） |
+| `skills/_references/` | 共享规范目录（当前含 `验证报告.md`） |
+| `skills/skills.sh.json` | 归档后的技能索引清单 |
+
+> 说明：README 与索引中提到但当前仓库未包含的文件（`1start-mathmodel/SKILL.md`、`doctor/SKILL.md`、`math-model-selection/SKILL.md`、`_references/math_modeling_norms.md`、`SPSS_数学建模国赛技能手册.md`、`综合类算法说明.md`、`bzd-review-paper` 的其余 `references/` 与 `scripts/`、`math-modeling-methods` 的其余方法文档与 Python 实现等）属于**上游声明但尚未入库**，本次归档未伪造补充；完整清单见 `skills/skills.sh.json` 的 `declaredButMissingInRepo`。
 
 ### 方式 A：项目级安装（推荐）
 
@@ -154,63 +146,15 @@
 ```powershell
 # Windows PowerShell
 $dest = Join-Path (Get-Location) ".claude\skills"
-$map = @{
-  "SKILL.md"                 = "1start-mathmodel"
-  "SKILL (1).md"             = "2analysis-modeling"
-  "SKILL (2).md"             = "3coding-visual"
-  "SKILL (3).md"             = "4drawio"
-  "SKILL (4).md"             = "5writing"
-  "SKILL (5).md"             = "6verity"
-  "doctor.md"                = "doctor"
-  "typst-author.md"          = "typst-author"
-  "math-model-selection.md"  = "math-model-selection"
-  "mathmodel-figure-templates.md" = "mathmodel-figure-templates"
-  "mathmodel-data-tools.md"  = "mathmodel-data-tools"
-}
-foreach ($k in $map.Keys) {
-  $d = Join-Path $dest $map[$k]
-  New-Item -ItemType Directory -Force -Path $d | Out-Null
-  Copy-Item $k (Join-Path $d "SKILL.md") -Force
-}
-Copy-Item "math-model-method.md" (Join-Path $dest "math-model-method.md") -Recurse -Force
-Copy-Item "tools" (Join-Path $dest "mathmodel-data-tools\tools") -Recurse -Force
-New-Item -ItemType Directory -Force -Path (Join-Path $dest "_references") | Out-Null
-Copy-Item "math_modeling_norms.md" (Join-Path $dest "_references\SKILL.md") -Force
-Copy-Item "SPSS_数学建模国赛技能手册.md", "SPSS_数学建模国赛技能手册.json", `
-          "数据应对手册.md", "综合类算法说明.md" (Join-Path $dest "_references") -Force
-Copy-Item "mathmodel-writing-template.md", "国赛论文_模型建立书写模板.md", "main.tex" `
-          (Join-Path $dest "5writing") -Force
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item "skills\*" $dest -Recurse -Force
 ```
 
 ```bash
 # macOS / Linux
 dest=".claude/skills"
-map=(
-  "SKILL.md:1start-mathmodel"
-  "SKILL (1).md:2analysis-modeling"
-  "SKILL (2).md:3coding-visual"
-  "SKILL (3).md:4drawio"
-  "SKILL (4).md:5writing"
-  "SKILL (5).md:6verity"
-  "doctor.md:doctor"
-  "typst-author.md:typst-author"
-  "math-model-selection.md:math-model-selection"
-  "mathmodel-figure-templates.md:mathmodel-figure-templates"
-  "mathmodel-data-tools.md:mathmodel-data-tools"
-)
 mkdir -p "$dest"
-for entry in "${map[@]}"; do
-  src="${entry%%:*}"; name="${entry##*:}"
-  mkdir -p "$dest/$name"
-  cp "$src" "$dest/$name/SKILL.md"
-done
-cp -r "math-model-method.md" "$dest/"
-cp -r "tools" "$dest/mathmodel-data-tools/tools"
-mkdir -p "$dest/_references"
-cp "math_modeling_norms.md" "$dest/_references/SKILL.md"
-cp "SPSS_数学建模国赛技能手册.md" "SPSS_数学建模国赛技能手册.json" \
-   "数据应对手册.md" "综合类算法说明.md" "$dest/_references/"
-cp "mathmodel-writing-template.md" "国赛论文_模型建立书写模板.md" "main.tex" "$dest/5writing/"
+cp -r skills/. "$dest/"
 ```
 
 ### 方式 B：用户级安装（全局可用）
@@ -227,9 +171,9 @@ $dest = Join-Path $env:USERPROFILE ".claude\skills"
 dest="$HOME/.claude/skills"
 ```
 
-### 方式 C：使用 `skills.sh.json` 索引
+### 方式 C：使用 `skills/skills.sh.json` 索引
 
-仓库根目录提供 `skills.sh.json`，列出工作流技能、工具技能、知识库与内部依赖的组织结构，可作为安装清单对照。
+`skills/skills.sh.json`（`pathBase` 为 `skills/`）列出工作流技能、工具技能、知识库与内部依赖的组织结构，可作为安装清单对照。
 
 > ⚠️ 安装后需要**重启 Claude Code 会话**，让新技能生效。
 
@@ -337,59 +281,53 @@ Claude：子问题数量？[已知/待分析] → 用户：4
 
 ## 🧰 6. 项目文件结构
 
+全部内容文件按类别归档在统一目录 `skills/` 下（以下为实际入库文件）：
+
 ```text
-SKILL.md                → 1start-mathmodel（工作流入口）
-SKILL (1).md            → 2analysis-modeling（赛题分析与建模设计）
-SKILL (2).md            → 3coding-visual（编程实现与图表生成）
-SKILL (3).md            → 4drawio（非数据图示绘制）
-SKILL (4).md            → 5writing（国赛论文撰写）
-SKILL (5).md            → 6verity（验证与验收）
-doctor.md               → doctor（环境检查）
-typst-author.md         → typst-author（Typst 辅助）
-math-model-selection.md → math-model-selection（国赛模型选择库 + B/C 题关键词匹配）
-mathmodel-figure-templates.md → mathmodel-figure-templates（11 个科研绘图模板）
-mathmodel-data-tools.md → mathmodel-data-tools（数据工具链技能入口）
+.gitignore / LICENSE / README.md     仓库元数据与总览
 
-math-model-method.md/   → 方法知识库（五类方法 + 11 个 Python 实现）
-│   ├── all in.md          知识库索引
-│   ├── optimization.md    优化类方法文档
-│   ├── prediction.md      预测类方法文档
-│   ├── evaluation.md      评价类方法文档
-│   ├── xgboost_skill.md   XGBoost 建模技能手册
-│   ├── LSTM_Model_Skill.md LSTM 模型技能文档
-│   ├── PCA建模Skill技能片段_全流程版.md  PCA 12 步闭环
-│   ├── ahp.py             层次分析法实现（含一致性检验）
-│   ├── entropy_topsis.py  熵权法 + TOPSIS 实现
-│   ├── grey_relation.py   灰色关联分析实现
-│   ├── grey_prediction.py 灰色预测 GM(1,1) 实现
-│   ├── nsga2.py           NSGA-II 多目标优化实现
-│   ├── random-forest.py   决策树 / 随机森林实现
-│   ├── simulated.py       模拟退火实现
-│   ├── shortest-pash.py   最短路实现
-│   ├── linear_regression_utils.py 线性回归工具
-│   ├── xgboost_demo_run.py XGBoost 完整建模示例（本地可跑版）
-│   └── LSTM_Model_Solver.py LSTM 时序建模求解器
-
-tools/                  → 数据工具链脚本（配合 mathmodel-data-tools 技能）
-│   ├── README.md          三个工具的完整命令参考
-│   ├── csv_io.py          共享底层：编码识别 + 紧凑 markdown 输出
-│   ├── gen_data_profile.py 工具1：数据画像生成器
-│   ├── query_data.py      工具2：按需查询助手
-│   ├── l1_build.py        工具3：L1 中间层构建器
-│   ├── l1_loader.py       L1 表快速读取器（建模脚本用）
-│   └── test_tools.py      7 项冒烟测试
-
-mathmodel-writing-template.md → 国赛论文写作规范蒸馏版（5writing 依据）
-国赛论文_模型建立书写模板.md    → 「模型建立」章节写作模板（基于国一论文提炼）
-main.tex                    → 国赛 LaTeX 模板（对应 Typst zh/cumcm）
-math_modeling_norms.md      → _references 共享规范知识库
-SPSS_数学建模国赛技能手册.md/.json → SPSS 统计分析六大模块手册
-数据应对手册.md              → 数据处理战术手册（任何赛题通用）
-综合类算法说明.md            → 模拟仿真/博弈论/排队论/元胞自动机/马尔科夫链
-skills.sh.json              → 技能索引清单
+skills/                              统一归档根目录（与 .claude/skills/ 一一对应）
+├── skills.sh.json                   技能索引与缺失文件声明
+├── 2analysis-modeling/SKILL.md      赛题分析与建模设计
+├── 3coding-visual/SKILL.md          编程实现与数据图表生成
+├── 4drawio/SKILL.md                 非数据图示绘制
+├── 5writing/
+│   ├── SKILL.md                     国赛论文撰写（Typst / LaTeX）
+│   └── templates/                   写作与 LaTeX 模板
+│       ├── mathmodel-writing-template.md      国赛论文写作规范蒸馏版
+│       ├── 国赛论文_模型建立写作模板.md        「模型建立」章节写作模板
+│       ├── 国赛论文_模型建立要点.md            不同题型建模要点
+│       ├── 灵敏度分析写作模板.md               灵敏度分析章节模板
+│       └── main.tex                            国赛 LaTeX 主模板（xelatex）
+├── 6verity/SKILL.md                 验证与验收
+├── typst-author/SKILL.md            Typst 写作辅助
+├── mathmodel-figure-templates/SKILL.md  11 个科研绘图模板入口
+├── mcm-model-typeset/SKILL.md       优化类建模章节排版规范
+├── paper-typesetting-audit/SKILL.md Word 论文排版与格式优化
+├── mathmodel-data-tools/            数据工具链
+│   ├── SKILL.md                     数据工具链技能入口
+│   ├── 数据应对手册.md               数据处理战术手册
+│   ├── prompt.md                    数据说明书 + EDA 摘要提示词
+│   └── tools/                       7 个脚本与命令参考
+│       ├── README.md / csv_io.py / gen_data_profile.py
+│       ├── query_data.py / l1_build.py / l1_loader.py / test_tools.py
+├── math-modeling-methods/           方法知识库
+│   ├── SKILL.md                     知识库索引（原 all in.md）
+│   ├── optimization.md / prediction.md
+│   ├── ahp.py / shortest-pash.py
+│   ├── figure_style.py              通用出图样式库
+│   └── 数据图表输出规范.md            matplotlib 中文出图规范
+├── bzd-review-paper/                论文评审技能
+│   ├── SKILL.md
+│   └── references/atomic-deduction-scoring.md
+├── aigc-layer1-check/               AIGC 第一层快速检测
+│   ├── QUICK_CHECK_CARD.md
+│   └── references/layer1-enhanced-detection.md
+└── _references/
+    └── 验证报告.md                  结果验证流程强制规范
 ```
 
-> 完整可运行的技能目录（含 `5writing` 的全部论文模板、`6verity` 的检查脚本）以安装后的技能文件夹为准。
+> 说明：README 第 2 节列举的部分技能与参考文档在源仓库中尚未入库，详见 `skills/skills.sh.json` 的 `declaredButMissingInRepo`；本次归档保留了全部已入库文件，未删除、未伪造。
 
 ---
 
